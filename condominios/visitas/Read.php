@@ -3,6 +3,8 @@ require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 require_once dirname(__DIR__, 2) . '/middlewares/Autenticacao.php';
 require_once dirname(__DIR__, 2) . '/middlewares/lentidao-teste-api.php';
 require_once dirname(__DIR__, 2) . '/conexao.php';
+require_once dirname(__DIR__, 2) . '/condominios/visitas/Functions.php';
+
 
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -63,6 +65,7 @@ try {
 
     $stmtVisitas->execute();
     $visitas = $stmtVisitas->fetchAll(PDO::FETCH_ASSOC);
+
 
     // -------------------------------
     // 3. Retorno final

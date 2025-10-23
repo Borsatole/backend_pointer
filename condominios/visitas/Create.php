@@ -3,8 +3,12 @@ date_default_timezone_set('America/Sao_Paulo');
 
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 require_once dirname(__DIR__, 2) . '/middlewares/Autenticacao.php';
+require_once dirname(__DIR__, 2) . '/E-mail/functions.php';
 require_once dirname(__DIR__, 2) . '/middlewares/lentidao-teste-api.php';
 require_once dirname(__DIR__, 2) . '/conexao.php';
+
+
+
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -16,6 +20,7 @@ $tabelabd = 'visitas';
 $data = json_decode(file_get_contents("php://input"), true);
 $id_condominio = intval($data['id_condominio'] ?? 0);
 $agora = date('Y-m-d H:i:s');
+$data_pt = date('d/m/Y H:i:s', strtotime($agora));
 
 if (!$id_condominio) {
     http_response_code(400);
@@ -27,7 +32,7 @@ try {
     global $pdo;
 
     // Verifica se o condomínio existe
-    $stmtCondominio = $pdo->prepare("SELECT id FROM condominios WHERE id = :id");
+    $stmtCondominio = $pdo->prepare("SELECT * FROM condominios WHERE id = :id");
     $stmtCondominio->execute([':id' => $id_condominio]);
     $condominio = $stmtCondominio->fetch(PDO::FETCH_ASSOC);
 
@@ -95,6 +100,16 @@ try {
         ]);
         $message = "Nova visita iniciada com sucesso";
         $visitaId = $pdo->lastInsertId();
+
+
+        $payload = [
+            'to' => 'conectboxtecnologia@gmail.com',
+            'subject' => $condominio['nome'] . ' - Nova Visita as ' . $data_pt,
+            'body' => 'Condomínio: ' . $condominio['nome'] . '<br>Horário: ' . $data_pt
+        ];
+
+        criarEmail('email', $payload);
+
     }
 
     http_response_code(200);
